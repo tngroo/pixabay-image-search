@@ -34,7 +34,12 @@ function handleSearch(event) {
         .then(data => {
             if (data.hits.length > 0) {
                 createGallery(data.hits)
-                showLoadMoreButton()
+                totalLoadedImages = data.hits.length;
+                if (totalLoadedImages < data.totalHits) {
+                    showLoadMoreButton()
+                } else {
+                    hideLoadMoreButton()
+                }
             } else {
                 iziToast.info({
             message: "We're sorry, but you've reached the end of search results.",
