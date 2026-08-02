@@ -3,7 +3,7 @@ import "izitoast/dist/css/iziToast.min.css";
 import axios from "axios";
 
 import getImagesByQuery from "./js/pixabay-api";
-import {createGallery, clearGallery, showLoader, hideLoader, showLoadMoreButton, hideLoadMoreButton} from "./js/render-function"; 
+import {createGallery, clearGallery, showLoader, hideLoader, showLoadMoreButton, hideLoadMoreButton} from "./js/render-functions"; 
 
 const form = document.querySelector(".form");
 const input = document.querySelector('input[type="text"]');
