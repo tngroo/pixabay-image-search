@@ -61,9 +61,10 @@ main:has(.back-link) {
 
 .gallery {
   margin: 10px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 20px;
+  grid-template-columns: repeat(3, 1fr);
+
 }
 
 .gallery-image {
