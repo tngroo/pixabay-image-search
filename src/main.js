@@ -1,0 +1,88 @@
+import iziToast from "izitoast";
+import "izitoast/dist/css/iziToast.min.css";
+import axios from "axios";
+
+import getImagesByQuery from "./js/pixabay-api";
+import {createGallery, clearGallery, showLoader, hideLoader, showLoadMoreButton, hideLoadMoreButton} from "./js/render-function"; 
+
+const form = document.querySelector(".form");
+const input = document.querySelector('input[type="text"]');
+const loadMore = document.querySelector(".js-btn")
+
+loadMore.addEventListener("click", onLoadMore)
+let page = 1;
+let currentQuery = '';
+let totalLoadedImages = 0;
+
+form.addEventListener("submit", handleSearch);
+
+function handleSearch(event) {
+    event.preventDefault();
+
+    currentQuery = input.value.trim().toLowerCase();
+    if (!currentQuery) {
+    return;
+    }
+    
+    page = 1;
+    totalLoadedImages = 0;
+
+    showLoader();
+    hideLoadMoreButton()
+    clearGallery()
+    getImagesByQuery(currentQuery, page)
+        .then(data => {
+            if (data.hits.length > 0) {
+                createGallery(data.hits)
+                showLoadMoreButton()
+            } else {
+                iziToast.info({
+            message: "We're sorry, but you've reached the end of search results.",
+});
+            }
+        })
+        .catch(error => iziToast.error({
+            title: "Error",
+            message: `Please try again!`
+                
+            }))
+            .finally(() => hideLoader())
+    }
+
+async function onLoadMore() {
+    page += 1;
+    hideLoadMoreButton()
+    showLoader();
+    try { 
+        const data = await getImagesByQuery(currentQuery, page);
+        createGallery(data.hits)
+        
+        totalLoadedImages += data.hits.length;
+        if (totalLoadedImages  >= data.totalHits) {
+            hideLoadMoreButton()
+            iziToast.info({
+        message: "We're sorry, but you've reached the end of search results.",
+        });
+        } else { 
+            showLoadMoreButton();
+        }
+
+        const card = document.querySelector(".gallery-item")
+        if (card) {
+            const cardHeight = card.getBoundingClientRect().height
+            window.scrollBy({
+                left: 0,
+                top: cardHeight * 5,
+                behavior: "smooth"
+            })
+        }
+
+    } catch {
+        iziToast.error({
+                        title: "Error",
+                        message: `Sorry, there are no images matching your search query. Please try again!`
+                    });
+    } finally {
+        hideLoader()
+    }
+}
