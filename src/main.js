@@ -39,11 +39,15 @@ function handleSearch(event) {
                     showLoadMoreButton()
                 } else {
                     hideLoadMoreButton()
-                }
-            } else {
-                iziToast.info({
+                    iziToast.info({
             message: "We're sorry, but you've reached the end of search results.",
 });
+                }
+            } else {
+                iziToast.error({
+    title: "Error",
+    message: "Sorry, there are no images matching your search query. Please try again!",
+    });
             }
         })
         .catch(error => iziToast.error({
