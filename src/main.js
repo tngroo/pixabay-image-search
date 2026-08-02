@@ -16,7 +16,7 @@ let totalLoadedImages = 0;
 
 form.addEventListener("submit", handleSearch);
 
-function handleSearch(event) {
+async function handleSearch(event) {
     event.preventDefault();
 
     currentQuery = input.value.trim().toLowerCase();
@@ -30,8 +30,9 @@ function handleSearch(event) {
     showLoader();
     hideLoadMoreButton()
     clearGallery()
-    getImagesByQuery(currentQuery, page)
-        .then(data => {
+    
+    try {
+        const data = await getImagesByQuery(currentQuery, page)
             if (data.hits.length > 0) {
                 createGallery(data.hits)
                 totalLoadedImages = data.hits.length;
@@ -40,22 +41,24 @@ function handleSearch(event) {
                 } else {
                     hideLoadMoreButton()
                     iziToast.info({
-            message: "We're sorry, but you've reached the end of search results.",
-});
+                        message: "We're sorry, but you've reached the end of search results.",
+                    });
                 }
             } else {
                 iziToast.error({
-    title: "Error",
-    message: "Sorry, there are no images matching your search query. Please try again!",
-    });
+                    title: "Error",
+                    message: "Sorry, there are no images matching your search query. Please try again!",
+                });
             }
-        })
-        .catch(error => iziToast.error({
+        
+    }
+    catch { iziToast.error({
             title: "Error",
             message: `Please try again!`
                 
-            }))
-            .finally(() => hideLoader())
+        })
+    }
+    finally { hideLoader()}
     }
 
 async function onLoadMore() {
@@ -81,7 +84,7 @@ async function onLoadMore() {
             const cardHeight = card.getBoundingClientRect().height
             window.scrollBy({
                 left: 0,
-                top: cardHeight * 5,
+                top: cardHeight * 2,
                 behavior: "smooth"
             })
         }
